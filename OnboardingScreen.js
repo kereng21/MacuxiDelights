@@ -6,7 +6,7 @@ export default function OnboardingScreen({ navigation }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
 
-  // ✅ Email validation function
+
   const isValidEmail = (email) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return regex.test(email);
@@ -16,7 +16,7 @@ export default function OnboardingScreen({ navigation }) {
     await AsyncStorage.setItem('userName', name);
     await AsyncStorage.setItem('userEmail', email);
     await AsyncStorage.setItem('hasOnboarded', 'true');
-    // Navigate to Home after saving
+   
     navigation.reset({
       index: 0,
       routes: [{ name: 'Home' }],
@@ -49,7 +49,6 @@ export default function OnboardingScreen({ navigation }) {
       <Button
         title="Get Started"
         onPress={handleNext}
-        // ✅ only enabled if name is not empty AND email is valid
         disabled={!name || !isValidEmail(email)}
       />
     </View>
