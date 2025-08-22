@@ -65,7 +65,7 @@ export default StyleSheet.create({
     marginBottom: 15,
     paddingBottom: 10,
     borderBottomWidth: 0.5,
-    borderColor: '#ccc',
+    borderColor: '#ccccccff',
   },
   menuImage: {
     width: 60,
@@ -85,7 +85,7 @@ export default StyleSheet.create({
     color: '#666',
   },
   heroContainer: {
-    backgroundColor: '#7e3300ff',
+    backgroundColor: '#99460fff',
     padding: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',

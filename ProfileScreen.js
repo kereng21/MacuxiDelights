@@ -1,27 +1,17 @@
-import { useNavigation, useRoute } from '@react-navigation/native';
-import { useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useNavigation } from '@react-navigation/native';
+import { useEffect, useState } from 'react';
 import {
-  Image,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
+  Image, ScrollView, StyleSheet, Switch, Text,
+  TextInput, TouchableOpacity, View,
 } from 'react-native';
 
 const ProfileScreen = () => {
   const navigation = useNavigation();
-  const route = useRoute();
-
-  // Load data from login screen (or empty if missing)
-  const { firstName = '', lastName = '', email = '' } = route.params || {};
 
   const [profile, setProfile] = useState({
-    firstName,
-    lastName,
-    email,
+    fullName: '',
+    email: '',
     phone: '',
   });
 
@@ -32,6 +22,21 @@ const ProfileScreen = () => {
     newsletter: true,
   });
 
+  // ✅ Load user data from AsyncStorage
+  useEffect(() => {
+    const loadProfile = async () => {
+      const name = await AsyncStorage.getItem('userName');
+      const email = await AsyncStorage.getItem('userEmail');
+      const phone = await AsyncStorage.getItem('userPhone');
+      setProfile({
+        fullName: name || '',
+        email: email || '',
+        phone: phone || '',
+      });
+    };
+    loadProfile();
+  }, []);
+
   const handleProfileChange = (key, value) => {
     setProfile({ ...profile, [key]: value });
   };
@@ -40,15 +45,22 @@ const ProfileScreen = () => {
     setNotifications({ ...notifications, [key]: !notifications[key] });
   };
 
-  const handleSave = () => {
+  // ✅ Save updated profile to AsyncStorage
+  const handleSave = async () => {
+    await AsyncStorage.setItem('userName', profile.fullName);
+    await AsyncStorage.setItem('userEmail', profile.email);
+    await AsyncStorage.setItem('userPhone', profile.phone);
     console.log('Saved profile:', profile, notifications);
   };
 
+  // ✅ Discard changes
   const handleDiscard = () => {
     navigation.goBack();
   };
 
-  const handleLogout = () => {
+  // ✅ Clear AsyncStorage on logout
+  const handleLogout = async () => {
+    await AsyncStorage.clear();
     navigation.reset({
       index: 0,
       routes: [{ name: 'Sign Up' }],
@@ -60,9 +72,9 @@ const ProfileScreen = () => {
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Personal information</Text>
         <Image
-        source={require('./assets/images/profile.jpg')} 
-        style={styles.profileImage}
-      />
+          source={require('./assets/images/profile.jpg')} 
+          style={styles.avatarLarge}
+        />
         <View style={styles.avatarButtons}>
           <TouchableOpacity style={styles.changeBtn}>
             <Text style={styles.changeBtnText}>Change</Text>
@@ -74,18 +86,11 @@ const ProfileScreen = () => {
       </View>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.label}>First name</Text>
+        <Text style={styles.label}>Full name</Text>
         <TextInput
           style={styles.input}
-          value={profile.firstName}
-          onChangeText={(text) => handleProfileChange('firstName', text)}
-        />
-
-        <Text style={styles.label}>Last name</Text>
-        <TextInput
-          style={styles.input}
-          value={profile.lastName}
-          onChangeText={(text) => handleProfileChange('lastName', text)}
+          value={profile.fullName}
+          onChangeText={(text) => handleProfileChange('fullName', text)}
         />
 
         <Text style={styles.label}>Email</Text>
@@ -154,7 +159,7 @@ const CheckboxRow = ({ label, value, onValueChange }) => (
 const styles = StyleSheet.create({
   container: {
     padding: 20,
-    backgroundColor: '#9c6e39ff',
+    backgroundColor: '#99460fff',
   },
   header: {
     alignItems: 'center',
@@ -176,16 +181,17 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   changeBtn: {
-    backgroundColor: '#495E57',
+    backgroundColor: '#fbbf24',
     paddingVertical: 6,
     paddingHorizontal: 16,
     borderRadius: 6,
   },
   changeBtnText: {
-    color: '#fff',
+    color: '#000',
+    fontWeight: 'bold'
   },
   removeBtn: {
-    borderColor: '#ccc',
+    backgroundColor: '#fbbf24',
     borderWidth: 1,
     paddingVertical: 6,
     paddingHorizontal: 16,
@@ -193,7 +199,8 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   removeBtnText: {
-    color: '#333',
+    color: '#000',
+    fontWeight: 'bold'
   },
   inputGroup: {
     marginBottom: 20,
@@ -202,12 +209,14 @@ const styles = StyleSheet.create({
     marginTop: 10,
     marginBottom: 4,
     fontWeight: '600',
+    color: '#000',
   },
   input: {
     borderColor: '#ccc',
     borderWidth: 1,
     borderRadius: 6,
     padding: 10,
+    color: '#000',
   },
   checkboxGroup: {
     marginVertical: 20,
@@ -219,9 +228,10 @@ const styles = StyleSheet.create({
   },
   checkboxLabel: {
     marginLeft: 10,
+    color: '#000',
   },
   logoutBtn: {
-    backgroundColor: '#83742dff',
+    backgroundColor: '#fbbf24',
     padding: 14,
     borderRadius: 8,
     alignItems: 'center',
@@ -236,23 +246,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   discardBtn: {
-    borderColor: '#495E57',
+    backgroundColor: '#fbbf24',
     borderWidth: 1,
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 20,
   },
   discardText: {
-    color: '#495E57',
+    color: '#000',
+    fontWeight: 'bold',
   },
   saveBtn: {
-    backgroundColor: '#495E57',
+    backgroundColor: '#fbbf24',
     borderRadius: 8,
     paddingVertical: 10,
     paddingHorizontal: 20,
   },
   saveText: {
-    color: '#fff',
+    color: '#000',
     fontWeight: 'bold',
   },
 });

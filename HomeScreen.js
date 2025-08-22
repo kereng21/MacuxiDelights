@@ -3,43 +3,53 @@ import { Image, ScrollView, Text, TextInput, TouchableOpacity, View } from 'reac
 import styles from './HomeScreenStyles';
 
 
-export default function HomeScreen({ navigation }) {
-  const [selectedCategory, setSelectedCategory] = useState('Starters');
 
-  const categories = ['All', 'Starters', 'Mains', 'Desserts', 'Drinks', 'Specials'];
+export default function HomeScreen({ navigation }) {
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+
+
+  const categories = ['All', 'Starters', 'Mains', 'Desserts', 'Drinks', 'Specials']; 
 
   const menuItems = [
-    { name: 'Fried Cassava', 
+    { id:1, 
+      name: 'Fried Cassava', 
       price: '$600', 
       category: 'Starters', 
       image: require('./assets/images/cassava.jpg') },
     
-      { name: 'Pepperpot', 
+      { id:2,
+        name: 'Pepperpot', 
       price: '$2000', 
       category: 'Mains', 
       image: require('./assets/images/pepperpot.jpg') },
    
-      { name: 'Tuma Pot', 
+      { id:3,
+        name: 'Tuma Pot', 
       price: '$1500', 
       category: 'Mains', 
       image: require('./assets/images/tuma.jpg') },
    
-      { name: 'Fried Rice & Fried Chicken', 
+      { id:4, 
+        name: 'Fried Rice & Fried Chicken', 
       price: '$1200', 
       category: 'Mains', 
       image: require('./assets/images/friedrice.jpg') },
     
-      { name: 'Fried Chicken & Farine', 
+      { id:5,
+        name: 'Fried Chicken & Farine', 
       price: '$500.00', 
       category: 'Mains', 
       image: require('./assets/images/chickenfarine.jpg') },
    
-      { name: 'Cassava Ice Cream', 
+      { id:6, 
+        name: 'Cassava Ice Cream', 
       price: '$400', 
       category: 'Desserts', 
       image: require('./assets/images/cassavaicecream.jpg') },
     
-      { name: 'Quenches', 
+      { id:7,
+        name: 'Quenches', 
       price: '$200', 
       category: 'Desserts', 
       image: require('./assets/images/quenches.jpg') },
@@ -121,13 +131,16 @@ export default function HomeScreen({ navigation }) {
 
      
      
-      <View style={styles.searchContainer}>
-        <TextInput
-          placeholder="Search dishes..."
-          style={styles.searchInput}
-          placeholderTextColor="#888"
-        />
-      </View>
+     <View style={styles.searchContainer}>
+  <TextInput
+    placeholder="Search dishes..."
+    style={styles.searchInput}
+    placeholderTextColor="#888"
+    value={searchQuery}
+    onChangeText={text => setSearchQuery(text)}
+  />
+</View>
+
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.categories}>
         {categories.map((cat, idx) => (
@@ -143,17 +156,22 @@ export default function HomeScreen({ navigation }) {
 
       <View style={styles.menu}>
         <Text style={styles.menuTitle}>Menu</Text>
-        {menuItems
-          .filter(item => selectedCategory === 'All' || item.category === selectedCategory)
-          .map((item, idx) => (
-            <View key={idx} style={styles.menuItem}>
-              <Image source={item.image} style={styles.menuImage} />
-              <View style={styles.menuText}>
-                <Text style={styles.dishName}>{item.name}</Text>
-                <Text style={styles.dishPrice}>{item.price}</Text>
-              </View>
-            </View>
-          ))}
+       {menuItems
+  .filter(item => {
+    const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  })
+  .map((item, idx) => (
+    <View key={idx} style={styles.menuItem}>
+      <Image source={item.image} style={styles.menuImage} />
+      <View style={styles.menuText}>
+        <Text style={styles.dishName}>{item.name}</Text>
+        <Text style={styles.dishPrice}>{item.price}</Text>
+      </View>
+    </View>
+  ))}
+
       </View>
     </ScrollView>
   );
