@@ -6,6 +6,7 @@ import {
   TextInput, TouchableOpacity, View,
 } from 'react-native';
 
+
 const ProfileScreen = () => {
   const navigation = useNavigation();
 
@@ -22,7 +23,6 @@ const ProfileScreen = () => {
     newsletter: true,
   });
 
-  // ✅ Load user data from AsyncStorage
   useEffect(() => {
     const loadProfile = async () => {
       const name = await AsyncStorage.getItem('userName');
@@ -45,7 +45,7 @@ const ProfileScreen = () => {
     setNotifications({ ...notifications, [key]: !notifications[key] });
   };
 
-  // ✅ Save updated profile to AsyncStorage
+  
   const handleSave = async () => {
     await AsyncStorage.setItem('userName', profile.fullName);
     await AsyncStorage.setItem('userEmail', profile.email);
@@ -53,12 +53,11 @@ const ProfileScreen = () => {
     console.log('Saved profile:', profile, notifications);
   };
 
-  // ✅ Discard changes
+
   const handleDiscard = () => {
     navigation.goBack();
   };
 
-  // ✅ Clear AsyncStorage on logout
   const handleLogout = async () => {
     await AsyncStorage.clear();
     navigation.reset({
